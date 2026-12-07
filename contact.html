@@ -123,23 +123,22 @@
           async src="//gc.zgo.at/count.js"></script>
 
   <style>
+    #contact h1 {
+      margin-bottom: 15px;
+    }
+    .contact-form-card {
+      max-width: 600px;
+      margin: var(--spacing-xl) auto 0;
+    }
     .contact-form-label {
       text-align: center;
-      font-size: 1.3rem;
-      font-weight: 600;
+      font-size: 2rem;
+      font-weight: 700;
       color: var(--color-primary);
-      margin: var(--spacing-xl) auto var(--spacing-sm);
-      max-width: 66%;
+      margin: 0 auto var(--spacing-sm);
     }
     .contact-form {
-      max-width: 66%;
-      margin: 0 auto;
       text-align: left;
-    }
-    @media (max-width: 768px) {
-      .contact-form {
-        max-width: 100%;
-      }
     }
     .contact-form-group {
       margin-bottom: var(--spacing-s);
@@ -205,31 +204,47 @@
     <section class="section-spacing-bottom" id="contact">
       <h1>CONTACT</h1>
       <div class="contact-buttons">
-        <a href="tel:+33750913177" class="contact-btn">☎  +33 7 50 91 31 77</a>
-        <a href="mailto:contact@dardidog.fr" class="contact-btn">contact@dardidog.fr</a>
+        <a href="tel:+33750913177" class="contact-btn">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.7 3.6.7.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.3c.6 0 1 .4 1 1 0 1.3.2 2.5.7 3.6.1.4 0 .8-.2 1l-2.2 2.2z"/></svg>
+          +33 7 50 91 31 77
+        </a>
+        <a href="mailto:contact@dardidog.fr" class="contact-btn">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><text x="12" y="17.5" text-anchor="middle" font-size="16" font-weight="700" font-family="Arial, sans-serif">@</text></svg>
+          contact@dardidog.fr
+        </a>
+        <a href="https://wa.me/33750913177" target="_blank" rel="noopener noreferrer" class="contact-btn" aria-label="Contacter Dardidog sur WhatsApp" data-goatcounter-click="contact-whatsapp">
+          <svg class="icon-sm" width="26" height="26" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.2 10.3 77.6 29.9 111.1L0 480l115.9-30.4c32.2 17.6 68.5 26.9 105.9 26.9h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-65.1-157.4zM223.9 438.4h-.1c-32.6 0-64.6-8.8-92.4-25.3l-6.6-3.9-68.8 18 18.4-67-4.3-6.9c-18.2-28.9-27.8-62.3-27.8-96.9 0-100.2 81.6-181.8 182-181.8 48.6 0 94.3 18.9 128.6 53.3 34.3 34.4 53.1 80.1 53 128.6-.1 100.3-81.7 181.9-182 181.9zm93.9-136.2c-5.2-2.6-30.5-15-35.3-16.7-4.7-1.7-8.1-2.6-11.5 2.6-3.4 5.2-13.3 16.8-16.3 20.3-3 3.4-6.1 3.9-11.3 1.3-30.7-15.3-50.9-27.3-71.1-62-5.4-9.3 5.4-8.6 15.5-28.8 1.7-3.4.9-6.4-.3-9-1.2-2.6-10.6-25.6-14.6-35.1-3.8-9.2-7.7-7.9-10.6-8.1-2.8-.2-5.9-.2-9-.2-3.1 0-8.2 1.1-12.5 5.8-4.3 4.7-16.5 16.1-16.5 39.3 0 23.2 16.9 45.7 19.3 48.9 2.4 3.3 32.9 50.2 81.2 70.4 48.3 20.2 48.3 13.5 57-12.9 8.7-26.4 8.7-20.2 8.7-20.2s-.1-6.2-2.9-7.6z"/></svg>
+          Écrire sur WhatsApp
+        </a>
+        <a href="https://m.me/61588540860510" target="_blank" rel="noopener noreferrer" class="contact-btn" aria-label="Contacter Dardidog sur Messenger" data-goatcounter-click="contact-messenger">
+          <svg class="icon-sm" width="26" height="26" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256.55 8C116.52 8 8 110.34 8 248.57c0 72.3 29.71 134.78 78.07 177.94 8.35 7.51 6.63 11.86 7.46 32.09L88 492.44c-.17 4.27 4.21 7.53 8.25 6.03l48.05-18.82c6.79-2.59 11.08-4.21 15.82-2.96 32.08 9.14 64.69 13.38 96.44 13.38 140.03 0 248.55-102.34 248.55-240.57C505.1 110.34 396.58 8 256.55 8zm131.7 213.75-73.78 117.6a37.5 37.5 0 0 1-54.17 9.93l-58.66-43.97a15 15 0 0 0-18.05.03l-79.3 60.13c-10.57 8.03-24.33-4.4-17.19-15.74l73.78-117.6a37.5 37.5 0 0 1 54.17-9.93l58.66 43.97a15 15 0 0 0 18.05-.03l79.3-60.13c10.57-8.04 24.33 4.4 17.19 15.74z"/></svg>
+          Écrire sur Messenger
+        </a>
       </div>
 
-      <p class="contact-form-label">Formulaire de contact</p>
-      <form id="contact-form" class="contact-form">
-        <div class="contact-form-group">
-          <label for="contact-nom">Nom et prénom</label>
-          <input type="text" id="contact-nom" name="nom" autocomplete="name" required>
-        </div>
-        <div class="contact-form-group">
-          <label for="contact-email">Adresse mail</label>
-          <input type="email" id="contact-email" name="email" autocomplete="email" required>
-        </div>
-        <div class="contact-form-group">
-          <label for="contact-tel">Numéro de téléphone</label>
-          <input type="tel" id="contact-tel" name="telephone" autocomplete="tel">
-        </div>
-        <div class="contact-form-group">
-          <label for="contact-message">Votre message</label>
-          <textarea id="contact-message" name="message" rows="5" required></textarea>
-        </div>
-        <button type="submit" class="contact-btn" id="contact-submit-btn">Envoyer votre demande</button>
-        <p id="contact-form-status" class="contact-form-status"></p>
-      </form>
+      <div class="card contact-form-card">
+        <p class="contact-form-label">FORMULAIRE DE CONTACT</p>
+        <form id="contact-form" class="contact-form">
+          <div class="contact-form-group">
+            <label for="contact-nom">Nom et prénom</label>
+            <input type="text" id="contact-nom" name="nom" autocomplete="name" required>
+          </div>
+          <div class="contact-form-group">
+            <label for="contact-email">Adresse mail</label>
+            <input type="email" id="contact-email" name="email" autocomplete="email" required>
+          </div>
+          <div class="contact-form-group">
+            <label for="contact-tel">Numéro de téléphone</label>
+            <input type="tel" id="contact-tel" name="telephone" autocomplete="tel">
+          </div>
+          <div class="contact-form-group">
+            <label for="contact-message">Votre message</label>
+            <textarea id="contact-message" name="message" rows="5" required></textarea>
+          </div>
+          <button type="submit" class="contact-btn" id="contact-submit-btn">Envoyer votre demande</button>
+          <p id="contact-form-status" class="contact-form-status"></p>
+        </form>
+      </div>
     </section>
     <!-- SECTION AVIS GOOGLE -->
     <section>

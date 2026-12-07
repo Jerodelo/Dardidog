@@ -521,11 +521,14 @@ footer {
 }
 
 .contact-btn {
-  display: block;
-  padding: var(--btn-padding);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 19px 36px;
   background-color: var(--color-primary);
   color: var(--color-card);
-  font-size: clamp(1.1rem, 4vw, 2.5rem);
+  font-size: 1.5rem;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
@@ -533,6 +536,17 @@ footer {
   border-radius: var(--border-radius-md);
   transition: var(--transition);
   box-sizing: border-box;
+}
+
+.contact-btn svg {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+}
+
+.contact-btn svg.icon-sm {
+  width: 28px;
+  height: 28px;
 }
 
 .contact-btn:hover {
@@ -1544,8 +1558,8 @@ nav ul li a{
   }
 
   .contact-btn {
-    font-size: 1.5rem;
-    padding: 18px 28px;
+    font-size: 1.25rem;
+    padding: 16px 26px;
   }
 
   /* Désactiver les animations sur mobile */
