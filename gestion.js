@@ -2714,11 +2714,17 @@ function renderFicheEdit(animal) {
   const estNac = type === 'NAC';
   const estChat = type === 'Chat';
   const estChien = type === 'Chien';
+  const typeSelect = wrap('Type', `<select style="${fs}" onchange="onAnimalTypeChangeEdit(this.value)">
+      <option value="" ${!type?'selected':''}>—</option>
+      <option value="Chien" ${type==='Chien'?'selected':''}>Chien</option>
+      <option value="Chat" ${type==='Chat'?'selected':''}>Chat</option>
+      <option value="NAC" ${type==='NAC'?'selected':''}>NAC</option>
+    </select>`);
 
   document.getElementById('fiche-animal-content').innerHTML =
     section('Identité',
       `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
-        ${stat('Type', type)}
+        ${typeSelect}
         ${stat(estNac ? 'Espèce' : 'Race', animal.race)}
         ${stat('Sexe', animal.sexe)}
         ${s('Date de naissance','naissance',animal.naissance,'date')}
@@ -2760,6 +2766,14 @@ function saveAnimalField(field, val) {
   if (animal) { animal[field] = val; saveState(); }
 }
 
+// Changer le type ré-affiche la fiche (les champs affichés dépendent du
+// type : identification/stérilisation/vaccins, aliments/entente, caractère…)
+function onAnimalTypeChangeEdit(val) {
+  saveAnimalField('type', val);
+  const animal = _getFicheAnimal();
+  if (animal) renderFicheEdit(animal);
+}
+
 function saveAnimalNotes(val) { saveAnimalField('notes', val); }
 
 function switchClientsVue(vue) {
@@ -2777,12 +2791,11 @@ function renderAnimaux() {
   const svgSms = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`;
   const tous = [];
   state.clients.forEach(c => (c.animaux||[]).forEach(a => tous.push({ c, a })));
-  tous.sort((x, y) => x.a.nom.localeCompare(y.a.nom));
   if (!tous.length) { container.innerHTML = ''; container.style.display = 'none'; empty.style.display = 'block'; return; }
   empty.style.display = 'none';
   container.style.display = '';
 
-  container.innerHTML = `
+  const renderTable = items => `
     <div class="table-wrap">
       <table>
         <thead>
@@ -2794,7 +2807,7 @@ function renderAnimaux() {
           </tr>
         </thead>
         <tbody>
-          ${tous.map(({ c, a }) => `
+          ${items.map(({ c, a }) => `
             <tr style="cursor:pointer" onclick="voirFicheAnimal('${c.id}','${a.nom.replace(/'/g,"\\'")}')">
               <td onclick="event.stopPropagation()" style="white-space:nowrap">
                 ${c.tel ? `<a href="sms:${c.tel.replace(/\s/g,'')}" class="btn-icon" title="SMS à ${c.nom}" style="color:#4a6355;display:inline-flex;align-items:center;vertical-align:middle;margin-right:6px" onclick="event.stopPropagation()">${svgSms}</a>` : ''}
@@ -2821,6 +2834,19 @@ function renderAnimaux() {
       </table>
     </div>
   `;
+
+  const groupes = [
+    { label: 'Chiens', match: t => t === 'Chien' },
+    { label: 'Chats', match: t => t === 'Chat' },
+    { label: 'NAC', match: t => t === 'NAC' },
+    { label: 'Type non renseigné', match: t => t !== 'Chien' && t !== 'Chat' && t !== 'NAC' },
+  ];
+
+  container.innerHTML = groupes.map((g, i) => {
+    const items = tous.filter(({ a }) => g.match(a.type)).sort((x, y) => x.a.nom.localeCompare(y.a.nom));
+    if (!items.length) return '';
+    return `<div style="font-size:0.72rem;color:#7a9e7e;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:${i===0?0:18}px 0 8px">${g.label} (${items.length})</div>${renderTable(items)}`;
+  }).join('');
 }
 
 function renderClients() {
