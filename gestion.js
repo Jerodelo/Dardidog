@@ -2619,6 +2619,13 @@ function voirFicheAnimal(proprioId, animalNom) {
   overlay.classList.add('open');
 }
 
+function voirProprioDepuisAnimal() {
+  const proprioId = _ficheRef.proprioId;
+  if (!proprioId) return;
+  closeModal('modal-fiche-animal');
+  voirFicheClient(proprioId);
+}
+
 function _getFicheAnimal() {
   const proprio = state.clients.find(c => c.id === _ficheRef.proprioId);
   return proprio ? (proprio.animaux||[]).find(a => a.nom === _ficheRef.animalNom) : null;
