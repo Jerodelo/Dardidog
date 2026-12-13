@@ -268,6 +268,8 @@
       type: 'Chat', race: '—', sexe: 'Mâle',
       adresse: '22 avenue Édouard Aynard, 69130 Ecully', ville: 'Ecully',
       notes: "3e étage",
+      videoLien: 'https://drive.google.com/file/d/1fYLzAzw9G532zuSvT7NQreifm7zEP96N/view?usp=drive_link',
+      videoLien2: 'https://drive.google.com/file/d/1r4M_0yUE2wtgfbzPIYZizAqez-HYRx-A/view?usp=sharing',
       nourriture: "Petit fond de lait\n2 sachets pour 3 chats : 1 pour Perle (qui mange côté gauche de la gamelle) et 1 pour les deux autres, bol propre absolument (2 fois par jour sauf si quelqu'un passe)\nCroquettes à volonté",
       litiere: "Litière dans le sac à côté",
       sante: '', traitement: '', aliments: '',
@@ -292,6 +294,12 @@
   const JOURS_DATES = ['2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27'];
 
   function parseMin(t) { if (!t) return null; const [h,m] = t.split(':').map(Number); return h*60+m; }
+
+  // Noms affichés (le foyer compte d'autres animaux sans prestation propre) —
+  // la clé reste le nom de l'animal avec la prestation, utilisé partout ailleurs
+  // (ANIMAUX, GROUPES, etc.) pour ne pas casser les correspondances.
+  const NOMS_AFFICHES = { 'Flash': 'Flash, Rio et Perle', 'Billy': 'Billy et Pamela' };
+  function nomAffiche(nom) { return NOMS_AFFICHES[nom] || nom; }
 
   function dureeTexte(p) {
     const m = (p.prestation || '').match(/(\d+h\d*|\d+\s*min)/i);
@@ -328,11 +336,11 @@
     const ville = (ANIMAUX[`${p.animal}|${p.client}`] || {}).ville || '';
     const g = groupeDuJour(p);
     const groupeHtml = g
-      ? `<div class="dc-groupe"><span class="dc-dot" style="background:${g.couleur}">${g.symbole}</span>avec ${g.membres.find(nom => nom !== p.animal)}</div>`
+      ? `<div class="dc-groupe"><span class="dc-dot" style="background:${g.couleur}">${g.symbole}</span>avec ${nomAffiche(g.membres.find(nom => nom !== p.animal))}</div>`
       : '';
     return `<div class="day-card" style="border-left-color:${colors[ci]}" onclick="openDetail(${p._idx})">
       <div class="dc-main">
-        <div class="dc-animal">${p.animal} <span class="dc-horaire">${dureeTexte(p)}</span></div>
+        <div class="dc-animal">${nomAffiche(p.animal)} <span class="dc-horaire">${dureeTexte(p)}</span></div>
         <div class="dc-ville">${ville}</div>
         ${groupeHtml}
       </div>
@@ -433,14 +441,14 @@
     const key = `${p.animal}|${p.client}`;
     const a = ANIMAUX[key] || {};
 
-    document.getElementById('m-animal').textContent = p.animal;
+    document.getElementById('m-animal').textContent = nomAffiche(p.animal);
     document.getElementById('m-sub').textContent =
       `${p.client} — ${p.prestation} — ${p.hdebut} à ${p.hfin}`;
 
     const g = groupeDuJour(p);
     const groupEl = document.getElementById('m-group');
     if (g) {
-      const partenaire = g.membres.find(nom => nom !== p.animal);
+      const partenaire = nomAffiche(g.membres.find(nom => nom !== p.animal));
       groupEl.textContent = `↔ À faire avec ${partenaire} (même tournée)`;
     } else {
       groupEl.textContent = '';
@@ -472,7 +480,9 @@
       </div>`
       + section('Infos pratiques (accès, code…)', a.notes)
       + photos('notes')
+      + (a.videoLien2 ? `<div class="m-section"><a href="${esc(a.videoLien2)}" target="_blank" rel="noopener" style="color:#4a6355;font-weight:600;text-decoration:underline">▶ Accès domicile</a></div>` : '')
       + section('Nourriture', a.nourriture)
+      + (a.videoLien ? `<div class="m-section"><a href="${esc(a.videoLien)}" target="_blank" rel="noopener" style="color:#4a6355;font-weight:600;text-decoration:underline">▶ Vidéo explicative</a></div>` : '')
       + section('Litière', a.litiere)
       + photos('litiere')
       + section('Santé / traitement', [a.sante, a.traitement].filter(Boolean).join('\n\n'))
