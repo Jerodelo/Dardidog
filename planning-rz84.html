@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Planning — Dardidog</title>
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"></noscript>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #214B36;
+    min-height: 100vh;
+    color: #fff;
+    padding-bottom: 40px;
+  }
+  .top-bar {
+    padding: 20px 20px 4px;
+  }
+  .top-bar h1 { font-size: 1.3rem; font-weight: 700; }
+  .top-bar .sub { font-size: 0.82rem; color: rgba(255,255,255,0.55); margin-top: 4px; }
+
+  .view-toggle {
+    display: flex; margin: 16px 12px 0; background: rgba(255,255,255,0.1); border-radius: 10px; padding: 3px; gap: 3px;
+  }
+  .view-toggle button {
+    flex: 1; background: none; border: none; color: rgba(255,255,255,0.7); font-family: inherit;
+    font-size: 0.85rem; font-weight: 600; padding: 9px 0; border-radius: 8px; cursor: pointer;
+  }
+  .view-toggle button.active { background: #fff; color: #214B36; }
+
+  .day-nav {
+    display: flex; align-items: center; justify-content: space-between; margin: 16px 12px 0; gap: 8px;
+  }
+  .day-nav button {
+    background: rgba(255,255,255,0.12); border: none; color: #fff; border-radius: 10px;
+    padding: 10px 14px; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  .day-nav button:disabled { opacity: 0.3; cursor: default; }
+  .day-nav .day-label { text-align: center; flex: 1; }
+  .day-nav .day-label .dl-name { font-size: 1.05rem; font-weight: 700; text-transform: capitalize; }
+  .day-nav .day-label .dl-date { font-size: 0.75rem; color: rgba(255,255,255,0.6); }
+
+  .day-list { margin: 14px 12px 0; display: flex; flex-direction: column; gap: 10px; }
+  .day-card {
+    background: #f7f1e3; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center;
+    gap: 12px; cursor: pointer; border-left: 5px solid transparent; -webkit-tap-highlight-color: transparent;
+  }
+  .day-card .dc-main { flex: 1; min-width: 0; }
+  .day-card .dc-animal { font-size: 1rem; font-weight: 700; color: #2d3b2f; }
+  .day-card .dc-horaire { font-size: 0.82rem; font-weight: 600; color: #4a6355; }
+  .day-card .dc-ville { font-size: 0.8rem; color: #6b7a6e; }
+  .day-card .dc-groupe { font-size: 0.75rem; font-weight: 600; margin-top: 2px; color: #4a6355; display: flex; align-items: center; gap: 5px; }
+  .day-card .dc-groupe .dc-dot { width: 13px; height: 13px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.55rem; font-weight: 700; color: #2d3b2f; flex-shrink: 0; }
+  .day-empty { margin: 30px 16px; text-align: center; color: rgba(255,255,255,0.45); font-size: 0.9rem; }
+
+  .week-list { margin: 14px 12px 0; display: none; flex-direction: column; gap: 18px; }
+  .week-list.active { display: flex; }
+  .week-day { display: flex; flex-direction: column; gap: 10px; }
+  .week-day .wd-head { font-size: 0.9rem; font-weight: 700; text-transform: capitalize; padding-left: 2px; }
+  .week-day .wd-head .wd-date { font-weight: 500; color: rgba(255,255,255,0.55); text-transform: none; }
+  .week-day .day-empty { margin: 4px 2px; text-align: left; font-size: 0.82rem; }
+
+  .legend { margin: 16px 12px 0; font-size: 0.78rem; color: rgba(255,255,255,0.75); display: flex; flex-direction: column; gap: 4px; }
+  .legend .lg-item { display: flex; align-items: center; gap: 6px; }
+  .legend .lg-dot {
+    width: 15px; height: 15px; border-radius: 50%; font-size: 0.6rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; color: #2d3b2f; flex-shrink: 0;
+  }
+
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #faf7f2; border-radius: 16px; max-width: 420px; width: 100%;
+    max-height: 88vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  .modal-head {
+    background: #ece3d1; padding: 16px 92px 14px 20px; border-bottom: 1px solid #ddd6c8; position: relative;
+  }
+  .modal-head .m-animal { font-family: 'DM Sans', sans-serif; font-size: 1.4rem; font-weight: 700; color: #2d3b2f; }
+  .modal-head .m-sub { font-size: 0.82rem; color: #4a6355; margin-top: 2px; }
+  .modal-head .m-group { font-size: 0.8rem; color: #8a6a1c; margin-top: 4px; font-weight: 600; }
+  .modal-close, .modal-edit {
+    position: absolute; top: 8px; background: none; border: none; cursor: pointer;
+    color: #4a6355; padding: 8px; border-radius: 10px; line-height: 1;
+  }
+  .modal-close { right: 8px; }
+  .modal-edit { right: 48px; }
+  .modal-body { padding: 16px 20px 22px; }
+  .m-section { margin-bottom: 16px; }
+  .m-section:last-child { margin-bottom: 0; }
+  .m-section .m-label {
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: .05em; color: #7a9e7e;
+    font-weight: 700; margin-bottom: 6px; padding-bottom: 3px; border-bottom: 1px solid #e8e0d4;
+  }
+  .m-section .m-text { font-size: 0.9rem; color: #2d3b2f; line-height: 1.5; white-space: pre-line; }
+  .m-section .m-text.muted { color: #aaa; }
+  .m-section a { color: inherit; text-decoration: underline; }
+  .m-row { margin-bottom: 8px; }
+  .m-row .rl { font-size: 0.68rem; color: #7a9e7e; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .m-row .rv { font-size: 0.88rem; color: #2d3b2f; }
+  .m-photos { display: flex; gap: 8px; flex-wrap: wrap; margin: -8px 0 16px; }
+  .m-photos img { width: 100px; height: 100px; object-fit: cover; border-radius: 10px; display: block; }
+
+  .ef-wrap { margin-bottom: 12px; }
+  .ef-wrap label { display: block; font-size: 0.72rem; color: #7a9e7e; font-weight: 600; margin-bottom: 3px; }
+  .ef-wrap input, .ef-wrap textarea {
+    width: 100%; border: 1.5px solid #ddd6c8; border-radius: 7px; padding: 7px 10px;
+    font-size: 0.84rem; font-family: 'DM Sans', sans-serif; background: #fff; box-sizing: border-box;
+  }
+  .ef-wrap textarea { resize: vertical; min-height: 54px; }
+  .ef-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .ef-actions button {
+    flex: 1; padding: 10px; border-radius: 10px; border: none; font-family: inherit; font-size: 0.88rem;
+    font-weight: 600; cursor: pointer;
+  }
+  .ef-save { background: #154734; color: #fff; }
+  .ef-cancel { background: #e8e0d4; color: #2d3b2f; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>Planning</h1>
+  
+</div>
+
+<div class="view-toggle">
+  <button id="btn-vue-jour" onclick="setView('jour')">Vue jour</button>
+  <button id="btn-vue-semaine" onclick="setView('semaine')">Vue semaine</button>
+</div>
+
+<div class="day-nav" id="day-nav">
+  <button id="btn-prev" onclick="changeDay(-1)" aria-label="Jour précédent">←</button>
+  <div class="day-label">
+    <div class="dl-name" id="dl-name"></div>
+    <div class="dl-date" id="dl-date"></div>
+  </div>
+  <button id="btn-next" onclick="changeDay(1)" aria-label="Jour suivant">→</button>
+</div>
+
+<div class="day-list" id="day-list"></div>
+
+<div class="week-list" id="week-list"></div>
+
+<div class="legend" id="legend"></div>
+
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="m-animal" id="m-animal"></div>
+      <div class="m-sub" id="m-sub"></div>
+      <div class="m-group" id="m-group"></div>
+      <button class="modal-edit" id="btn-modal-edit" onclick="toggleEdit()" aria-label="Modifier">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+      <button class="modal-close" onclick="closeModal()" aria-label="Fermer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+  // ── Données de la semaine (statiques — 21 au 27 décembre 2026) ──
+  const PRESTATIONS = [
+    { date:'2026-12-21', hdebut:'18:00', hfin:'19:00', animal:'Serena', client:'Alexandre Olivier', prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-22', hdebut:'18:00', hfin:'19:00', animal:'Billy',  client:'victor Bouteleux',  prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-23', hdebut:'18:00', hfin:'19:00', animal:'Serena', client:'Alexandre Olivier', prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-24', hdebut:'19:15', hfin:'20:15', animal:'Pompon', client:'Epinette Marion',   prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-24', hdebut:'18:00', hfin:'19:00', animal:'Billy',  client:'victor Bouteleux',  prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-24', hdebut:'20:30', hfin:'21:30', animal:'Mika',   client:'THENARD VALERIE',   prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-25', hdebut:'18:00', hfin:'19:00', animal:'Pompon', client:'Epinette Marion',   prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-25', hdebut:'20:30', hfin:'21:30', animal:'Pandore',client:'Hermier Céline',    prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-25', hdebut:'19:15', hfin:'20:15', animal:'Mika',   client:'THENARD VALERIE',   prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-26', hdebut:'18:15', hfin:'19:15', animal:'Pompon', client:'Epinette Marion',   prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-26', hdebut:'19:30', hfin:'21:00', animal:'Flash',  client:'Laurine FLEURBAEY', prestation:'Visite à domicile 1h' },
+    { date:'2026-12-26', hdebut:'17:00', hfin:'18:00', animal:'Billy',  client:'victor Bouteleux',  prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-26', hdebut:'22:30', hfin:'23:30', animal:'Pandore',client:'Hermier Céline',    prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-26', hdebut:'21:15', hfin:'22:15', animal:'Mika',   client:'THENARD VALERIE',   prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-27', hdebut:'18:00', hfin:'19:00', animal:'Pompon', client:'Epinette Marion',   prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-27', hdebut:'19:15', hfin:'20:45', animal:'Flash',  client:'Laurine FLEURBAEY', prestation:'Visite à domicile 1h' },
+    { date:'2026-12-27', hdebut:'22:15', hfin:'23:15', animal:'Pandore',client:'Hermier Céline',    prestation:'Visite à domicile 30 min' },
+    { date:'2026-12-27', hdebut:'21:00', hfin:'22:00', animal:'Mika',   client:'THENARD VALERIE',   prestation:'Visite à domicile 30 min' },
+  ];
+
+  // Paires de prestations à faire dans la même tournée (secteurs proches)
+  const GROUPES = [
+    { id: 'A', symbole: '↔', couleur: '#e3b23c', membres: ['Pompon', 'Flash'] },
+    { id: 'B', symbole: '↔', couleur: '#7fb8d9', membres: ['Mika', 'Pandore'] },
+  ];
+
+  // Infos pratiques par animal (clé = "Animal|Client", pour distinguer les homonymes)
+  const ANIMAUX_DEFAUT = {
+    'Serena|Alexandre Olivier': {
+      foyer: '',
+      type: 'Chat', race: '—', sexe: 'Femelle',
+      adresse: '71 Avenue De Verdun, Bat d2, 69570 Dardilly', ville: 'Dardilly',
+      notes: "Etage -1\nTout de suite sur la droite",
+      nourriture: '',
+      litiere: '',
+      sante: 'Ras', traitement: 'Ras', aliments: '',
+      caractere: 'Sociable, calme, câline', peurs: '', autres: 'Elle ne sort pas dehors.',
+      clef: '',
+    },
+    'Billy|victor Bouteleux': {
+      foyer: "Il y a aussi Pamela (lapin bélier femelle) dans le foyer, sans prestation prévue.",
+      type: 'NAC (lapin bélier)', race: 'Lapin bélier', sexe: 'Mâle',
+      adresse: '20 allée des Saules, 69260 Charbonnières-les-Bains', ville: 'Charbonnières-les-Bains',
+      notes: "Code portail : 0705",
+      nourriture: "Granule\nEau\nFoin\nLegumes",
+      litiere: "Bac à litière à nettoyer au vinaigre et à remplir avec litière",
+      sante: '', traitement: '', aliments: '',
+      caractere: '', peurs: '', autres: '',
+      clef: 'Remettre les clefs dans le local piscine et bloquer le portail avec la planche en partant.',
+    },
+    'Pompon|Epinette Marion': {
+      foyer: '',
+      type: 'Chat', race: 'Européen', sexe: 'Mâle',
+      adresse: "2 Rue de la Piemente, Résidence Parc des Monts d'Or, 69009 Lyon", ville: 'Lyon',
+      notes: "3e étage\nAscenseur à droite\nCode 1306",
+      nourriture: "Gourmandise Beaphar bien-être : 5 petites croquettes par jour.",
+      litiere: "La litière doit aller dans la poubelle.",
+      sante: "Problème digestif : peut perdre l'appétit et refuser la gamelle d'eau, avec vomissements ou diarrhée. Sous cortisone (Budesonide 1 mg).",
+      traitement: "Gélule Budesonide le matin 1 jour sur 2, à ouvrir et mélanger au thon (surtout ne pas mettre l'eau du thon).\nSi vomissements/diarrhée au-delà de 24h : 1 demi cachet de Cerenia pendant 2 jours, à mettre dans la gueule.",
+      aliments: '',
+      caractere: 'Chat sociable, vif, câlin et joueur',
+      peurs: "Bruit inconnu. Un peu timide au départ quand il ne connaît pas.",
+      autres: "Brossage 1 fois par jour pour éviter boules de poils et vomissements.",
+      clef: 'Clef dans la boîte aux lettres.',
+    },
+    'Mika|THENARD VALERIE': {
+      foyer: '',
+      type: 'Chat', race: '—', sexe: 'Mâle',
+      adresse: '18 I chemin du lavoir, 69570 Dardilly', ville: 'Dardilly',
+      notes: "Peut sortir mais doit rentrer, repasser après si pas là\nGros boutons, attention pas les petits\nAlarme pas activée",
+      litiere: "Litière dans la salle de bain\nCaca dans le sac, sac dans le panier dehors",
+      nourriture: "Croquettes à volonté",
+      sante: '', traitement: '', aliments: '',
+      caractere: '', peurs: '', autres: 'Aucune idée de sa date de naissance.',
+      clef: 'Remise des clefs plus tard (à définir avec la propriétaire).',
+      photos: ['Mika.jpg'], photosApres: 'litiere',
+    },
+    'Pandore|Hermier Céline': {
+      foyer: '',
+      type: 'Chat', race: 'Européen', sexe: 'Femelle',
+      adresse: '15 avenue de Verdun, 69570 Dardilly', ville: 'Dardilly',
+      notes: "Code 71291",
+      nourriture: "1 sachet par jour\nDeux poignées de croquettes",
+      litiere: '',
+      photos: ['Pandore.jpg', 'Pandore 2.jpg'], photosApres: 'notes',
+      sante: '', traitement: '', aliments: '',
+      caractere: '', peurs: '', autres: '',
+      clef: 'Clef dans la boîte aux lettres.',
+    },
+    'Flash|Laurine FLEURBAEY': {
+      foyer: "Le foyer compte 3 chats, seul Flash a une prestation planifiée :\n– Flash, mâle, né en 2019\n– Perle, femelle, née en 2019\n– Rio, mâle, né en 2020\nPerle et Rio n'ont pas de prestation propre, mais les consignes de repas et litière ci-dessous les concernent aussi. Aucune info santé/traitement particulière pour Perle et Rio.",
+      type: 'Chat', race: '—', sexe: 'Mâle',
+      adresse: '22 avenue Édouard Aynard, 69130 Ecully', ville: 'Ecully',
+      notes: "3e étage",
+      nourriture: "Petit fond de lait\n2 sachets pour 3 chats : 1 pour Perle (qui mange côté gauche de la gamelle) et 1 pour les deux autres, bol propre absolument (2 fois par jour sauf si quelqu'un passe)\nCroquettes à volonté",
+      litiere: "Litière dans le sac à côté",
+      sante: '', traitement: '', aliments: '',
+      caractere: '', peurs: '',
+      autres: '',
+      clef: 'Garder les clefs sur soi pendant la visite, claquer la porte en partant (les clefs restent à l\'intérieur).',
+    },
+  };
+
+  // ── Surcharges éditées localement (persistées dans ce navigateur) ──
+  const STORAGE_KEY = 'dardidog_planning_rz84_overrides';
+  const ANIMAUX = JSON.parse(JSON.stringify(ANIMAUX_DEFAUT));
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved) Object.keys(saved).forEach(k => { if (ANIMAUX[k]) Object.assign(ANIMAUX[k], saved[k]); });
+  } catch (e) {}
+
+  function persistOverrides() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ANIMAUX)); } catch (e) {}
+  }
+
+  const JOURS_DATES = ['2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27'];
+
+  function parseMin(t) { if (!t) return null; const [h,m] = t.split(':').map(Number); return h*60+m; }
+
+  function dureeTexte(p) {
+    const m = (p.prestation || '').match(/(\d+h\d*|\d+\s*min)/i);
+    return m ? m[1].trim() : '';
+  }
+
+  // Trouve le groupe (A/B...) actif pour une prestation donnée un jour donné
+  // (actif seulement si les deux animaux du groupe sont bien prévus ce jour-là)
+  function groupeDuJour(p) {
+    for (const g of GROUPES) {
+      if (!g.membres.includes(p.animal)) continue;
+      const presents = g.membres.every(nom => PRESTATIONS.some(x => x.date === p.date && x.animal === nom));
+      if (presents) return g;
+    }
+    return null;
+  }
+
+  const colors = ['#2d5a3d','#3d7a55','#1e3d2a','#4a8c5c','#5a6e3d'];
+
+  // Jour affiché par défaut : aujourd'hui si dans la semaine planifiée, sinon le premier jour
+  const todayISO = (() => {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  })();
+  let dayIndex = Math.max(0, JOURS_DATES.indexOf(todayISO));
+
+  function changeDay(delta) {
+    dayIndex = Math.min(JOURS_DATES.length - 1, Math.max(0, dayIndex + delta));
+    buildDayView();
+  }
+
+  function cardHtml(p) {
+    const ci = Math.abs(p.animal.charCodeAt(0)) % colors.length;
+    const ville = (ANIMAUX[`${p.animal}|${p.client}`] || {}).ville || '';
+    const g = groupeDuJour(p);
+    const groupeHtml = g
+      ? `<div class="dc-groupe"><span class="dc-dot" style="background:${g.couleur}">${g.symbole}</span>avec ${g.membres.find(nom => nom !== p.animal)}</div>`
+      : '';
+    return `<div class="day-card" style="border-left-color:${colors[ci]}" onclick="openDetail(${p._idx})">
+      <div class="dc-main">
+        <div class="dc-animal">${p.animal} <span class="dc-horaire">${dureeTexte(p)}</span></div>
+        <div class="dc-ville">${ville}</div>
+        ${groupeHtml}
+      </div>
+    </div>`;
+  }
+
+  function prestsDuJour(iso) {
+    return PRESTATIONS
+      .map((p, idx) => ({ ...p, _idx: idx }))
+      .filter(p => p.date === iso)
+      .sort((a, b) => parseMin(a.hdebut) - parseMin(b.hdebut));
+  }
+
+  function buildDayView() {
+    const iso = JOURS_DATES[dayIndex];
+    const d = new Date(iso + 'T00:00:00');
+
+    document.getElementById('dl-name').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long' });
+    document.getElementById('dl-date').textContent = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+    document.getElementById('btn-prev').disabled = dayIndex === 0;
+    document.getElementById('btn-next').disabled = dayIndex === JOURS_DATES.length - 1;
+
+    const dayPrests = prestsDuJour(iso);
+
+    document.getElementById('day-list').innerHTML = dayPrests.length
+      ? dayPrests.map(cardHtml).join('')
+      : '<div class="day-empty">Aucune visite ce jour-là.</div>';
+  }
+
+  function buildWeekView() {
+    document.getElementById('week-list').innerHTML = JOURS_DATES.map(iso => {
+      const d = new Date(iso + 'T00:00:00');
+      const nom = d.toLocaleDateString('fr-FR', { weekday: 'long' });
+      const date = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+      const dayPrests = prestsDuJour(iso);
+      const body = dayPrests.length
+        ? dayPrests.map(cardHtml).join('')
+        : '<div class="day-empty">Aucune visite ce jour-là.</div>';
+      return `<div class="week-day">
+        <div class="wd-head">${nom} <span class="wd-date">${date}</span></div>
+        ${body}
+      </div>`;
+    }).join('');
+  }
+
+  let viewMode = 'jour';
+
+  function setView(mode) {
+    viewMode = mode;
+    document.getElementById('btn-vue-jour').classList.toggle('active', mode === 'jour');
+    document.getElementById('btn-vue-semaine').classList.toggle('active', mode === 'semaine');
+    document.getElementById('day-nav').style.display = mode === 'jour' ? 'flex' : 'none';
+    document.getElementById('day-list').style.display = mode === 'jour' ? 'flex' : 'none';
+    document.getElementById('week-list').classList.toggle('active', mode === 'semaine');
+    if (mode === 'jour') buildDayView(); else buildWeekView();
+  }
+
+  function buildLegend() {
+    document.getElementById('legend').innerHTML = GROUPES.map(g =>
+      `<div class="lg-item"><span class="lg-dot" style="background:${g.couleur}">${g.symbole}</span> ${g.membres.join(' + ')} — à faire dans la même tournée</div>`
+    ).join('');
+  }
+
+  setView('jour');
+  buildLegend();
+
+  function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+  let currentIdx = null;
+  let editMode = false;
+
+  const EDIT_FIELDS = [
+    { key: 'foyer', label: 'Animaux du foyer', area: true },
+    { key: 'type', label: 'Type', area: false },
+    { key: 'adresse', label: 'Adresse', area: false },
+    { key: 'ville', label: 'Ville (affichée sur le planning)', area: false },
+    { key: 'notes', label: 'Infos pratiques (accès, code…)', area: true },
+    { key: 'nourriture', label: 'Nourriture', area: true },
+    { key: 'litiere', label: 'Litière', area: true },
+    { key: 'sante', label: 'Santé', area: true },
+    { key: 'traitement', label: 'Traitement', area: true },
+    { key: 'aliments', label: 'Alimentation — à éviter', area: true },
+    { key: 'caractere', label: 'Caractère', area: true },
+    { key: 'peurs', label: 'Peurs', area: true },
+    { key: 'autres', label: 'Autres informations', area: true },
+    { key: 'clef', label: 'Mode de remise des clefs', area: true },
+  ];
+
+  function openDetail(idx) {
+    currentIdx = idx;
+    editMode = false;
+    renderModal();
+    document.getElementById('modal-detail').classList.add('open');
+  }
+
+  function renderModal() {
+    const p = PRESTATIONS[currentIdx];
+    const key = `${p.animal}|${p.client}`;
+    const a = ANIMAUX[key] || {};
+
+    document.getElementById('m-animal').textContent = p.animal;
+    document.getElementById('m-sub').textContent =
+      `${p.client} — ${p.prestation} — ${p.hdebut} à ${p.hfin}`;
+
+    const g = groupeDuJour(p);
+    const groupEl = document.getElementById('m-group');
+    if (g) {
+      const partenaire = g.membres.find(nom => nom !== p.animal);
+      groupEl.textContent = `↔ À faire avec ${partenaire} (même tournée)`;
+    } else {
+      groupEl.textContent = '';
+    }
+
+    document.getElementById('m-body').innerHTML = editMode ? renderEditForm(a) : renderViewBody(a);
+    document.getElementById('btn-modal-edit').style.display = editMode ? 'none' : '';
+  }
+
+  function renderViewBody(a) {
+    const section = (label, text) => text
+      ? `<div class="m-section"><div class="m-label">${label}</div><div class="m-text">${esc(text)}</div></div>`
+      : '';
+
+    const adresseLink = a.adresse
+      ? `<a href="https://maps.google.com/?q=${encodeURIComponent(a.adresse)}" target="_blank" rel="noopener">${esc(a.adresse)}</a>`
+      : '';
+
+    const photos = (apres) => (a.photos && a.photosApres === apres)
+      ? `<div class="m-photos">${a.photos.map(f =>
+          `<a href="images/${encodeURIComponent(f)}" target="_blank" rel="noopener"><img src="images/${encodeURIComponent(f)}" alt="${esc(f)}"></a>`
+        ).join('')}</div>`
+      : '';
+
+    const bodyHtml = section('Animaux du foyer', a.foyer)
+      + `<div class="m-section">
+        ${a.type ? `<div class="m-row"><div class="rl">Type</div><div class="rv">${esc(a.type)}</div></div>` : ''}
+        ${adresseLink ? `<div class="m-row"><div class="rl">Adresse</div><div class="rv">${adresseLink}</div></div>` : ''}
+      </div>`
+      + section('Infos pratiques (accès, code…)', a.notes)
+      + photos('notes')
+      + section('Nourriture', a.nourriture)
+      + section('Litière', a.litiere)
+      + photos('litiere')
+      + section('Santé / traitement', [a.sante, a.traitement].filter(Boolean).join('\n\n'))
+      + section('Alimentation — à éviter', a.aliments)
+      + section('Comportement', [a.caractere, a.peurs].filter(Boolean).join('\n'))
+      + section('Autres informations', a.autres)
+      + section('Mode de remise des clefs', a.clef);
+
+    return bodyHtml || '<div class="m-text muted">Aucune information renseignée.</div>';
+  }
+
+  function renderEditForm(a) {
+    const fields = EDIT_FIELDS.map(f => {
+      const val = (a[f.key] || '').toString().replace(/"/g, '&quot;');
+      return `<div class="ef-wrap">
+        <label>${f.label}</label>
+        ${f.area
+          ? `<textarea id="ef-${f.key}">${esc(a[f.key] || '')}</textarea>`
+          : `<input type="text" id="ef-${f.key}" value="${val}">`}
+      </div>`;
+    }).join('');
+    return fields + `<div class="ef-actions">
+      <button class="ef-cancel" onclick="cancelEdit()">Annuler</button>
+      <button class="ef-save" onclick="saveEdit()">Enregistrer</button>
+    </div>`;
+  }
+
+  function toggleEdit() {
+    editMode = !editMode;
+    renderModal();
+  }
+
+  function cancelEdit() {
+    editMode = false;
+    renderModal();
+  }
+
+  function saveEdit() {
+    const p = PRESTATIONS[currentIdx];
+    const key = `${p.animal}|${p.client}`;
+    const a = ANIMAUX[key];
+    if (!a) return;
+    EDIT_FIELDS.forEach(f => { a[f.key] = document.getElementById(`ef-${f.key}`).value; });
+    persistOverrides();
+    editMode = false;
+    renderModal();
+    if (viewMode === 'jour') buildDayView(); else buildWeekView();
+  }
+
+  function closeModal() { document.getElementById('modal-detail').classList.remove('open'); }
+  document.getElementById('modal-detail').addEventListener('click', e => {
+    if (e.target.id === 'modal-detail') closeModal();
+  });
+</script>
+</body>
+</html>
