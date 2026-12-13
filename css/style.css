@@ -876,6 +876,7 @@ footer {
   font-weight: 700;
   color: var(--color-primary);
   font-size: 1.3rem;
+  white-space: nowrap;
 }
 
 
