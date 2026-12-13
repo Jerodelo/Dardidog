@@ -335,6 +335,19 @@ function resolveAnimalSelectValue(val) {
   return { proprio, animal, animalNom };
 }
 
+const _animalTypeFilter = { p: '', lot: '' };
+
+function setAnimalTypeFilter(prefix, type) {
+  _animalTypeFilter[prefix] = type;
+  document.querySelectorAll(`#${prefix}-animal-filter button`).forEach((btn, i) => {
+    const types = ['', 'Chien', 'Chat', 'NAC'];
+    btn.classList.toggle('active', types[i] === type);
+  });
+  document.getElementById(`${prefix}-animal`).value = '';
+  document.getElementById(`${prefix}-client`).value = '';
+  populateSelects();
+}
+
 function populateSelects() {
   const animaux = getAllAnimaux();
   const animalNames = animaux.map(a => a.nom);
@@ -350,12 +363,17 @@ function populateSelects() {
   // Animal selects (saisie prestations) — valeur composite clientId::nomAnimal
   // car deux animaux homonymes chez deux clients différents doivent rester
   // distincts (cf. bug où le mauvais propriétaire était associé).
+  // Filtrables par type (Chien/Chat/NAC) via _animalTypeFilter, pour raccourcir
+  // la liste quand le carnet de clients grossit.
   ['p-animal','lot-animal'].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
     const val = sel.value;
+    const prefix = id.split('-')[0];
+    const filtre = _animalTypeFilter[prefix] || '';
+    const liste = filtre ? animaux.filter(a => (a.type || '') === filtre) : animaux;
     sel.innerHTML = '<option value="">-- Choisir --</option>' +
-      animaux.map(a => {
+      liste.map(a => {
         const value = animalSelectValue(a.clientId, a.nom);
         const label = nomCounts[a.nom] > 1 ? `${a.nom} (${a.proprietaire})` : a.nom;
         return `<option value="${value}" ${value===val?'selected':''}>${label}</option>`;
@@ -2559,6 +2577,8 @@ function renderFicheClientView(client) {
       </div>
     </div>`;
   const siretRow = row('SIRET (professionnel)', client.siret || client.siren);
+  const codeAccesRow = row("Code d'accès", client.codeAcces);
+  const remiseClefsRow = row('Mode de remise des clefs', client.remiseClefs);
   const animaux = client.animaux || [];
   const animauxHTML = animaux.length === 0
     ? `<div style="font-size:0.85rem;color:#bbb;margin-top:4px">Aucun animal enregistré</div>`
@@ -2576,6 +2596,8 @@ function renderFicheClientView(client) {
     emailRow +
     adresseRow +
     siretRow +
+    codeAccesRow +
+    remiseClefsRow +
     `<div style="font-size:0.67rem;color:#7a9e7e;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Animaux</div>
     ${animauxHTML}`;
 }
@@ -2586,6 +2608,8 @@ function renderFicheClientEdit(client) {
   const inp = (field, val, placeholder) =>
     `<input type="text" value="${(val||'').replace(/"/g,'&quot;')}" placeholder="${placeholder||''}"
        style="${fs}" oninput="saveClientField('${field}',this.value)">`;
+  const area = (field, val, placeholder) =>
+    `<textarea rows="2" placeholder="${placeholder||''}" style="${fs}" oninput="saveClientField('${field}',this.value)">${val||''}</textarea>`;
   const grid2 = champs => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">${champs}</div>`;
 
   document.getElementById('fiche-client-content').innerHTML =
@@ -2594,7 +2618,9 @@ function renderFicheClientEdit(client) {
     wrap('Adresse', inp('adresse', client.adresse, 'Rue...')) +
     wrap('Complément d\'adresse', inp('complement', client.complement, 'Bâtiment, étage…')) +
     grid2(wrap('Code postal', inp('cp', client.cp, '69000')) + wrap('Ville', inp('ville', client.ville, 'Lyon'))) +
-    wrap('SIRET (si client professionnel)', inp('siret', client.siret || client.siren, '123 456 789 00012'));
+    wrap('SIRET (si client professionnel)', inp('siret', client.siret || client.siren, '123 456 789 00012')) +
+    wrap("Code d'accès", inp('codeAcces', client.codeAcces, 'Ex : portail 1234A')) +
+    wrap('Mode de remise des clefs', area('remiseClefs', client.remiseClefs, 'Ex : clefs sous le paillasson…'));
 }
 
 function saveClientField(field, val) {
@@ -2650,6 +2676,7 @@ function switchFicheMode() {
 function renderFicheView(animal) {
   document.getElementById('notes-section').style.display = 'none';
 
+  const proprio = state.clients.find(c => c.id === _ficheRef.proprioId);
   const type = animal.type || '';
   const estNac = type === 'NAC';
   const estChat = type === 'Chat';
@@ -2680,6 +2707,10 @@ function renderFicheView(animal) {
         (!estNac ? row('Vaccins à jour', animal.vaccins) : '')
       )
     ) +
+    section('Accès & clefs',
+      row("Code d'accès", proprio && proprio.codeAcces) +
+      row('Mode de remise des clefs', proprio && proprio.remiseClefs)
+    ) +
     section('Santé',
       row('Problèmes de santé', animal.sante) +
       row('Traitement en cours', animal.traitement) +
@@ -2695,16 +2726,24 @@ function renderFicheView(animal) {
       (!estNac ? row('Peurs', animal.peurs) : '') +
       row('Autres', animal.autres)
     ) +
+    section('Alimentation & entretien',
+      row('Nourriture', animal.nourriture) +
+      (!estChien ? row('Litière', animal.litiere) : '')
+    ) +
     section('Notes personnelles', `<div style="font-size:0.88rem;color:${animal.notes ? '#2d3b2f' : '#bbb'};font-weight:${animal.notes ? '500' : '400'};line-height:1.4">${animal.notes || '—'}</div>`);
 }
 
 function renderFicheEdit(animal) {
   document.getElementById('notes-section').style.display = 'block';
+  const proprio = state.clients.find(c => c.id === _ficheRef.proprioId);
   const fs = `width:100%;border:1.5px solid #ddd6c8;border-radius:7px;padding:7px 10px;font-size:0.84rem;font-family:'DM Sans',sans-serif;background:#fff;box-sizing:border-box`;
   const wrap = (label, inner) => `<div style="margin-bottom:10px"><div style="font-size:0.75rem;color:#7a9e7e;font-weight:600;margin-bottom:3px">${label}</div>${inner}</div>`;
   const s   = (label, field, val, type='text') => wrap(label, type === 'area'
     ? `<textarea rows="2" style="${fs}" oninput="saveAnimalField('${field}',this.value)">${val||''}</textarea>`
     : `<input type="${type}" value="${(val||'').toString().replace(/"/g,'&quot;')}" style="${fs}" oninput="saveAnimalField('${field}',this.value)">`);
+  const sp  = (label, field, val, type='text') => wrap(label, type === 'area'
+    ? `<textarea rows="2" style="${fs}" oninput="saveProprioFieldFromFiche('${field}',this.value)">${val||''}</textarea>`
+    : `<input type="${type}" value="${(val||'').toString().replace(/"/g,'&quot;')}" style="${fs}" oninput="saveProprioFieldFromFiche('${field}',this.value)">`);
   const sel = (label, field, val, opts) => wrap(label,
     `<select style="${fs}" onchange="saveAnimalField('${field}',this.value)">
       <option value="" ${!val?'selected':''}>—</option>
@@ -2739,6 +2778,9 @@ function renderFicheEdit(animal) {
         ${!estNac ? sel('Stérilisé(e)','sterilise',animal.sterilise,['Oui','Non']) : ''}
         ${!estNac ? sel('Vaccins à jour','vaccins',animal.vaccins,['Oui','Non']) : ''}
       </div>`) +
+    section('Accès & clefs',
+      sp("Code d'accès",'codeAcces', proprio && proprio.codeAcces) +
+      sp('Mode de remise des clefs','remiseClefs', proprio && proprio.remiseClefs,'area')) +
     section('Santé',
       s('Problèmes de santé','sante',animal.sante,'area') +
       s('Traitement en cours','traitement',animal.traitement,'area') +
@@ -2754,7 +2796,10 @@ function renderFicheEdit(animal) {
       </div>` : '') +
       (estChat ? s('Caractère','caractere',animal.caractere,'area') : '') +
       (!estNac ? s('Peurs','peurs',animal.peurs,'area') : '') +
-      s('Autres','autres',animal.autres,'area'));
+      s('Autres','autres',animal.autres,'area')) +
+    section('Alimentation & entretien',
+      s('Nourriture','nourriture',animal.nourriture,'area') +
+      (!estChien ? s('Litière','litiere',animal.litiere,'area') : ''));
 
   const notesEl = document.getElementById('fiche-animal-notes');
   notesEl.value    = animal.notes || '';
@@ -2771,6 +2816,14 @@ function saveAnimalField(field, val) {
   if (!proprio) return;
   const animal = (proprio.animaux||[]).find(a => a.nom === _ficheRef.animalNom);
   if (animal) { animal[field] = val; saveState(); }
+}
+
+// Code d'accès / remise des clefs sont portés par le client (le logement),
+// pas par l'animal : éditables depuis la fiche animal, ils sont donc
+// enregistrés directement sur le propriétaire, et visibles aussi depuis sa fiche.
+function saveProprioFieldFromFiche(field, val) {
+  const proprio = state.clients.find(c => c.id === _ficheRef.proprioId);
+  if (proprio) { proprio[field] = val; saveState(); }
 }
 
 // Changer le type ré-affiche la fiche (les champs affichés dépendent du
