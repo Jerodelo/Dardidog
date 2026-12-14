@@ -305,7 +305,7 @@ function getAllAnimaux() {
   const list = [];
   state.clients.forEach(c => {
     (c.animaux || []).forEach(a => {
-      list.push({ nom: a.nom, proprietaire: c.nom, clientId: c.id, prestation: a.prestation || '', tarif: a.tarif || 0 });
+      list.push({ nom: a.nom, proprietaire: c.nom, clientId: c.id, prestation: a.prestation || '', tarif: a.tarif || 0, type: a.type || '' });
     });
   });
   return list.sort((a,b) => a.nom.localeCompare(b.nom));
@@ -338,10 +338,12 @@ function resolveAnimalSelectValue(val) {
 const _animalTypeFilter = { p: '', lot: '' };
 
 function setAnimalTypeFilter(prefix, type) {
-  _animalTypeFilter[prefix] = type;
+  // Un clic sur le filtre déjà actif le désactive (retour à la liste complète).
+  const nouveauType = _animalTypeFilter[prefix] === type ? '' : type;
+  _animalTypeFilter[prefix] = nouveauType;
   document.querySelectorAll(`#${prefix}-animal-filter button`).forEach((btn, i) => {
-    const types = ['', 'Chien', 'Chat', 'NAC'];
-    btn.classList.toggle('active', types[i] === type);
+    const types = ['Chien', 'Chat', 'NAC'];
+    btn.classList.toggle('active', types[i] === nouveauType);
   });
   document.getElementById(`${prefix}-animal`).value = '';
   document.getElementById(`${prefix}-client`).value = '';
