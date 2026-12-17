@@ -294,6 +294,11 @@
       <div class="form-grid">
         <div class="form-group">
           <label>Client</label>
+          <div class="type-filter" id="r-client-filter">
+            <button type="button" onclick="setAnimalTypeFilter('r','Chien')">Chiens</button>
+            <button type="button" onclick="setAnimalTypeFilter('r','Chat')">Chats</button>
+            <button type="button" onclick="setAnimalTypeFilter('r','NAC')">NAC</button>
+          </div>
           <select id="r-client" onchange="autoFillSiret();resetFactureForm()"><option value="">-- Choisir --</option></select>
         </div>
         <div class="form-group">

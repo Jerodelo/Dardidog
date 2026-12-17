@@ -335,7 +335,7 @@ function resolveAnimalSelectValue(val) {
   return { proprio, animal, animalNom };
 }
 
-const _animalTypeFilter = { p: '', lot: '' };
+const _animalTypeFilter = { p: '', lot: '', r: '' };
 
 function setAnimalTypeFilter(prefix, type) {
   // Un clic sur le filtre déjà actif le désactive (retour à la liste complète).
@@ -345,8 +345,10 @@ function setAnimalTypeFilter(prefix, type) {
     const types = ['Chien', 'Chat', 'NAC'];
     btn.classList.toggle('active', types[i] === nouveauType);
   });
-  document.getElementById(`${prefix}-animal`).value = '';
-  document.getElementById(`${prefix}-client`).value = '';
+  const selAnimal = document.getElementById(`${prefix}-animal`);
+  if (selAnimal) selAnimal.value = '';
+  const selClient = document.getElementById(`${prefix}-client`);
+  if (selClient) selClient.value = '';
   populateSelects();
 }
 
@@ -392,11 +394,15 @@ function populateSelects() {
   });
 
   // Propriétaire select (recettes) — affiché par animal, valeur = client
+  // Filtrable par type (Chien/Chat/NAC) via _animalTypeFilter.r, comme pour les prestations.
   const rClient = document.getElementById('r-client');
   if (rClient) {
     const rcVal = rClient.value;
+    const filtreR = _animalTypeFilter.r || '';
     const animauxOptions = [];
-    state.clients.forEach(c => (c.animaux || []).forEach(a => animauxOptions.push({ nom: a.nom, value: c.nom })));
+    state.clients.forEach(c => (c.animaux || []).forEach(a => {
+      if (!filtreR || (a.type || '') === filtreR) animauxOptions.push({ nom: a.nom, value: c.nom });
+    }));
     animauxOptions.sort((a, b) => a.nom.localeCompare(b.nom));
     rClient.innerHTML = '<option value="">-- Choisir --</option>' +
       animauxOptions.map(o => {
