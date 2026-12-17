@@ -138,6 +138,9 @@
   <button id="btn-vue-jour" onclick="setView('jour')">Vue jour</button>
   <button id="btn-vue-semaine" onclick="setView('semaine')">Vue semaine</button>
 </div>
+<div style="text-align:center;margin:8px 12px 0;">
+  <a href="#" onclick="exporterModifications();return false;" style="font-size:0.78rem;color:rgba(255,255,255,0.55);text-decoration:underline;">Exporter mes modifications</a>
+</div>
 
 <div class="day-nav" id="day-nav">
   <button id="btn-prev" onclick="changeDay(-1)" aria-label="Jour précédent">←</button>
@@ -207,30 +210,30 @@
       type: 'Chat', race: '—', sexe: 'Femelle',
       adresse: '71 Avenue De Verdun, Bat d2, 69570 Dardilly', ville: 'Dardilly',
       notes: "Etage -1\nTout de suite sur la droite",
-      nourriture: '',
-      litiere: '',
+      nourriture: "Croquettes à volonté, sac se trouve dans la buanderie (porte en face des WC)\nIl y aura des verres d'eau un peu partout pour qu'elle boive",
+      litiere: "Dans les toilettes, la pelle à litière se trouve dans les toilettes",
       sante: 'Ras', traitement: 'Ras', aliments: '',
       caractere: 'Sociable, calme, câline', peurs: '', autres: 'Elle ne sort pas dehors.',
-      clef: '',
+      clef: 'Clef dans la boîte aux lettres.',
     },
     'Billy|victor Bouteleux': {
-      foyer: "Il y a aussi Pamela (lapin bélier femelle) dans le foyer, sans prestation prévue.",
+      foyer: "Il y a aussi Pamela (lapin bélier femelle) dans le foyer",
       type: 'NAC (lapin bélier)', race: 'Lapin bélier', sexe: 'Mâle',
       adresse: '20 allée des Saules, 69260 Charbonnières-les-Bains', ville: 'Charbonnières-les-Bains',
       notes: "Code portail : 0705",
-      nourriture: "Granule\nEau\nFoin\nLegumes",
-      litiere: "Bac à litière à nettoyer au vinaigre et à remplir avec litière",
+      nourriture: "Remplir le distributeur de granules\nRemettre de l'eau\nRemettre du foin\nDonner des légumes dans le frigo s'il ya\n",
+      litiere: "A mi sejour ou si plein, vider le bac à litière dans un sac plastique (dans l'armoire) nettoyer le bac au vinaigre (vider dans les toilettes) et remplir avec litière qui se trouve dans les caisses en plastique ",
       sante: '', traitement: '', aliments: '',
       caractere: '', peurs: '', autres: '',
-      clef: 'Remettre les clefs dans le local piscine et bloquer le portail avec la planche en partant.',
+      clef: "Ouvrir le portail, bloquer le capteur du portail avec la planche et remettre les clefs dans le local piscine, enlever la planche pour fermer le portail",
     },
     'Pompon|Epinette Marion': {
       foyer: '',
       type: 'Chat', race: 'Européen', sexe: 'Mâle',
       adresse: "2 Rue de la Piemente, Résidence Parc des Monts d'Or, 69009 Lyon", ville: 'Lyon',
-      notes: "3e étage\nAscenseur à droite\nCode 1306",
+      notes: "3e étage\nAscenseur à droite\nCode du portail 1306",
       nourriture: "Gourmandise Beaphar bien-être : 5 petites croquettes par jour.",
-      litiere: "La litière doit aller dans la poubelle.",
+      litiere: "La litière doit aller dans les toilettes.",
       sante: "Problème digestif : peut perdre l'appétit et refuser la gamelle d'eau, avec vomissements ou diarrhée. Sous cortisone (Budesonide 1 mg).",
       traitement: "Gélule Budesonide le matin 1 jour sur 2, à ouvrir et mélanger au thon (surtout ne pas mettre l'eau du thon).\nSi vomissements/diarrhée au-delà de 24h : 1 demi cachet de Cerenia pendant 2 jours, à mettre dans la gueule.",
       aliments: '',
@@ -243,12 +246,13 @@
       foyer: '',
       type: 'Chat', race: '—', sexe: 'Mâle',
       adresse: '18 I chemin du lavoir, 69570 Dardilly', ville: 'Dardilly',
-      notes: "Peut sortir mais doit rentrer, repasser après si pas là\nGros boutons, attention pas les petits\nAlarme pas activée",
-      litiere: "Litière dans la salle de bain\nCaca dans le sac, sac dans le panier dehors",
-      nourriture: "Croquettes à volonté",
+      notes: "Telecommande du portail : gros boutons uniquement (les petites ouvrent autre chose ailleurs)\n\nil y a un boitier d'alarme mais ne pas s'en inquiéter elle ne sera pas activée",
+      litiere: "La litière dans la salle de bain, première porte à gauche dans le couloir de droite \nIl y aura des sacs pour mettre le caca et les agglomérats de pipi\nMettre le sac dehors dans le panier juste en face de la porte",
+      nourriture: "Croquettes à volonté\nEau à remplir ",
       sante: '', traitement: '', aliments: '',
-      caractere: '', peurs: '', autres: 'Aucune idée de sa date de naissance.',
-      clef: 'Remise des clefs plus tard (à définir avec la propriétaire).',
+      caractere: '', peurs: '',
+      autres: "Le chat peut sortir mais il ne doit pas dormir dehors donc soit ne pas le faire sortir soit le laisser sortir mais il devra rerentrer (en general en hiver il ne reste pas longtemps dehors)\nS'il n'est pas la a la fin de la prestation, repasser plus tard pour le faire rentrer \nIl pourra potentiellement y avoir les enfants de la dame attention",
+      clef: "Garder les clefs, on verra plus tard pour repasser les déposer",
       photos: ['Mika.jpg'], photosApres: 'litiere',
     },
     'Pandore|Hermier Céline': {
@@ -256,26 +260,28 @@
       type: 'Chat', race: 'Européen', sexe: 'Femelle',
       adresse: '15 avenue de Verdun, 69570 Dardilly', ville: 'Dardilly',
       notes: "Code 71291",
-      nourriture: "1 sachet par jour\nDeux poignées de croquettes",
-      litiere: '',
+      nourriture: "1 sachet par jour\nDeux poignées de croquettes\nToutes les affaires du chat sont dans un carton à droite des gamelles",
+      litiere: "Mettre litière sale directement dans la poubelle ",
       photos: ['Pandore.jpg', 'Pandore 2.jpg'], photosApres: 'notes',
       sante: '', traitement: '', aliments: '',
-      caractere: '', peurs: '', autres: '',
-      clef: 'Clef dans la boîte aux lettres.',
+      caractere: "Chat plutot timide, ne pas forcer \nPeut etre sous le lit, verifier",
+      peurs: '', autres: '',
+      clef: "Mettre les clefs dans la boîte aux lettres.",
     },
     'Flash|Laurine FLEURBAEY': {
-      foyer: "Le foyer compte 3 chats, seul Flash a une prestation planifiée :\n– Flash, mâle, né en 2019\n– Perle, femelle, née en 2019\n– Rio, mâle, né en 2020\nPerle et Rio n'ont pas de prestation propre, mais les consignes de repas et litière ci-dessous les concernent aussi. Aucune info santé/traitement particulière pour Perle et Rio.",
+      foyer: "Le foyer compte 3 chats,\n– Flash, mâle, né en 2019\n– Perle, femelle, née en 2019\n– Rio, mâle, né en 2020\n",
       type: 'Chat', race: '—', sexe: 'Mâle',
       adresse: '22 avenue Édouard Aynard, 69130 Ecully', ville: 'Ecully',
-      notes: "3e étage",
+      notes: "3e étage (cf video pour accéder) \n",
       videoLien: 'https://drive.google.com/file/d/1fYLzAzw9G532zuSvT7NQreifm7zEP96N/view?usp=drive_link',
       videoLien2: 'https://drive.google.com/file/d/1r4M_0yUE2wtgfbzPIYZizAqez-HYRx-A/view?usp=sharing',
-      nourriture: "Petit fond de lait\n2 sachets pour 3 chats : 1 pour Perle (qui mange côté gauche de la gamelle) et 1 pour les deux autres, bol propre absolument (2 fois par jour sauf si quelqu'un passe)\nCroquettes à volonté",
-      litiere: "Litière dans le sac à côté",
+      nourriture: "Mettre petit fond de lait dans le bol dans le salon\n2 sachets pour 3 chats : 1 pour Perle (qui mange seulement si gamelle placée à côté gauche de la gamelle d'eau) et 1 sachet à partager pour les deux autres, bol propre absolument (2 fois par jour sauf si un seul passage)\nCroquettes à volonté (seau situé dans les toilettes -> bien refermer la porte)",
+      litiere: "Mettre la litière dans le sac à côté de la litière",
       sante: '', traitement: '', aliments: '',
-      caractere: '', peurs: '',
+      caractere: "Perle est plutot farouche mais aime etre brossée et qu'on lui gratte les fesses\nRio aime être brossé",
+      peurs: '',
       autres: '',
-      clef: 'Garder les clefs sur soi pendant la visite, claquer la porte en partant (les clefs restent à l\'intérieur).',
+      clef: "Claquer la porte en partant (les clefs restent à l'intérieur).",
     },
   };
 
@@ -289,6 +295,21 @@
 
   function persistOverrides() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ANIMAUX)); } catch (e) {}
+  }
+
+  function exporterModifications() {
+    let saved;
+    try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (!saved) { alert("Aucune modification enregistrée dans ce navigateur."); return; }
+    const secours = () => prompt("Copie ce texte et envoie-le dans le chat avec Claude :", saved);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(saved).then(
+        () => alert("Modifications copiées ! Colle-les dans le chat avec Claude."),
+        secours
+      );
+    } else {
+      secours();
+    }
   }
 
   const JOURS_DATES = ['2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27'];
@@ -338,7 +359,7 @@
     const groupeHtml = g
       ? `<div class="dc-groupe"><span class="dc-dot" style="background:${g.couleur}">${g.symbole}</span>avec ${nomAffiche(g.membres.find(nom => nom !== p.animal))}</div>`
       : '';
-    return `<div class="day-card" style="border-left-color:${colors[ci]}" onclick="openDetail(${p._idx})">
+    return `<div class="day-card" style="border-left-color:${colors[ci]}" data-idx="${p._idx}">
       <div class="dc-main">
         <div class="dc-animal">${nomAffiche(p.animal)} <span class="dc-horaire">${dureeTexte(p)}</span></div>
         <div class="dc-ville">${ville}</div>
@@ -346,6 +367,40 @@
       </div>
     </div>`;
   }
+
+  // Appui court = ouvre la fiche animal (openDetail). Appui long = on ne fait
+  // rien de plus et on laisse le menu natif du navigateur (copier, etc.)
+  // s'ouvrir normalement, au lieu d'ouvrir aussi la fiche par-dessus.
+  (function setupCardPress() {
+    const LONG_PRESS_MS = 500;
+    const MOVE_THRESHOLD = 10;
+    let pressTimer = null, startX = 0, startY = 0, isLongPress = false;
+
+    document.addEventListener('pointerdown', (e) => {
+      const card = e.target.closest('.day-card');
+      if (!card) return;
+      isLongPress = false;
+      startX = e.clientX; startY = e.clientY;
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => { isLongPress = true; }, LONG_PRESS_MS);
+    });
+    document.addEventListener('pointermove', (e) => {
+      if (!pressTimer) return;
+      if (Math.abs(e.clientX - startX) > MOVE_THRESHOLD || Math.abs(e.clientY - startY) > MOVE_THRESHOLD) {
+        clearTimeout(pressTimer); pressTimer = null;
+      }
+    });
+    document.addEventListener('pointerup', (e) => {
+      clearTimeout(pressTimer); pressTimer = null;
+      const card = e.target.closest('.day-card');
+      if (!card) return;
+      if (isLongPress) { isLongPress = false; return; }
+      openDetail(Number(card.dataset.idx));
+    });
+    document.addEventListener('pointercancel', () => {
+      clearTimeout(pressTimer); pressTimer = null; isLongPress = false;
+    });
+  })();
 
   function prestsDuJour(iso) {
     return PRESTATIONS
