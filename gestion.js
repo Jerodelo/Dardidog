@@ -2853,6 +2853,13 @@ function switchClientsVue(vue) {
   if (vue === 'clients') renderClients();
 }
 
+let _animauxTabActif = 'Chien';
+
+function switchAnimauxTab(key) {
+  _animauxTabActif = key;
+  renderAnimaux();
+}
+
 function renderAnimaux() {
   const container = document.getElementById('carnet-animaux');
   const empty     = document.getElementById('empty-animaux');
@@ -2904,17 +2911,23 @@ function renderAnimaux() {
   `;
 
   const groupes = [
-    { label: 'Chiens', match: t => t === 'Chien' },
-    { label: 'Chats', match: t => t === 'Chat' },
-    { label: 'NAC', match: t => t === 'NAC' },
-    { label: 'Type non renseigné', match: t => t !== 'Chien' && t !== 'Chat' && t !== 'NAC' },
-  ];
+    { key: 'Chien', label: 'Chiens', match: t => t === 'Chien' },
+    { key: 'Chat', label: 'Chats', match: t => t === 'Chat' },
+    { key: 'NAC', label: 'NAC', match: t => t === 'NAC' },
+    { key: 'autre', label: 'Type non renseigné', match: t => t !== 'Chien' && t !== 'Chat' && t !== 'NAC' },
+  ].map(g => ({ ...g, items: tous.filter(({ a }) => g.match(a.type)).sort((x, y) => x.a.nom.localeCompare(y.a.nom)) }))
+   .filter(g => g.items.length);
 
-  container.innerHTML = groupes.map((g, i) => {
-    const items = tous.filter(({ a }) => g.match(a.type)).sort((x, y) => x.a.nom.localeCompare(y.a.nom));
-    if (!items.length) return '';
-    return `<div style="font-size:0.72rem;color:#7a9e7e;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:${i===0?0:18}px 0 8px">${g.label} (${items.length})</div>${renderTable(items)}`;
-  }).join('');
+  if (!groupes.some(g => g.key === _animauxTabActif)) {
+    _animauxTabActif = groupes.length ? groupes[0].key : 'Chien';
+  }
+
+  const tabsHtml = `<div class="type-filter" style="margin-bottom:14px">${groupes.map(g =>
+    `<button type="button" class="${g.key === _animauxTabActif ? 'active' : ''}" onclick="switchAnimauxTab('${g.key}')">${g.label} (${g.items.length})</button>`
+  ).join('')}</div>`;
+
+  const actif = groupes.find(g => g.key === _animauxTabActif);
+  container.innerHTML = tabsHtml + (actif ? renderTable(actif.items) : '');
 }
 
 function renderClients() {
