@@ -112,6 +112,29 @@ h1 {
   font-size: clamp(2.7rem, 4vw, 3.5rem);
 }
 
+.cards-label-wrap {
+  position: relative;
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+}
+
+.section-label {
+  position: absolute;
+  /* Centre le label dans la marge entre le bord droit des cards et le bord de la page. */
+  right: calc(-1 * ((100vw - var(--container-max-width)) / 4 + 90px));
+  bottom: 50px;
+  width: 180px;
+  transform: rotate(12deg);
+}
+
+@media (max-width: 1100px) {
+  .section-label {
+    position: static;
+    display: block;
+    margin: 16px auto 0;
+  }
+}
+
 h2 {
   font-size: clamp(2rem, 2.8vw, 2.4rem);
 }
@@ -1615,6 +1638,10 @@ nav ul li a{
   /* Contenu principal */
   main {
     padding-top: 80px;
+  }
+
+  .section-label {
+    width: 65px;
   }
 
   /* Boutons carrousel */
